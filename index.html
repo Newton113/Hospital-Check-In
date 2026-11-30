@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UCC Hospital fast check-in (prototype)</title>
+<meta name="description" content="Class prototype for ESM 803: digital check-in and queue comparison for UCC Hospital.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%8F%A5%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f9fc;--pane:#f1f4f8;--ink:#142b43;--mute:#627488;--line:#dbe3ec;--seg:#e9eef4;--P:#c82032;--F:#16834f;--S:#0b4778;--N:#a66b08;--on:#fff;--acc:#0b4778;--btn:#0b4778;--off:#e1e7ed;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.47 -apple-system,BlinkMacSystemFont,'SF Pro Text','Inter','Helvetica Neue',sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+.w{max-width:760px;margin:0 auto;padding:22px 24px 72px}.w.wide{max-width:1080px}
+h1,h2{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Helvetica Neue',sans-serif;margin:0;letter-spacing:-.025em}
+h1{font-size:21px;font-weight:600}h2{font-size:38px;line-height:1.1;font-weight:700;margin:28px 0 14px;color:#0b3558}
+p{margin:0 0 14px;max-width:60ch}.sub{color:var(--mute);font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:66px;padding:8px 0 14px;border-bottom:1px solid var(--line)}
+.tg{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+.sw{position:relative;width:51px;height:31px;border-radius:16px;border:0;background:var(--off);cursor:pointer;padding:0;transition:background .2s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.3);transition:transform .2s}
+.sw[aria-checked=true]{background:#34c759}.sw[aria-checked=true]::after{transform:translateX(20px)}
+nav{display:inline-flex;gap:3px;background:var(--seg);border-radius:12px;padding:4px;margin:20px 0 10px;max-width:100%;overflow-x:auto}
+nav button{background:none;border:0;border-radius:8px;padding:7px 16px;font:600 14px -apple-system,BlinkMacSystemFont,'Inter',sans-serif;color:var(--ink);cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true]{background:var(--bg);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+button:focus-visible,input:focus-visible,.ch:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.pr{background:var(--btn);color:#fff;border:0;border-radius:10px;padding:13px 24px;font:400 17px -apple-system,BlinkMacSystemFont,'Inter',sans-serif;cursor:pointer;margin-top:10px}
+.pr:hover{filter:brightness(1.1)}.pr[disabled]{opacity:.35;cursor:not-allowed}
+.ch{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:13px;padding:15px 18px;margin:0 0 9px;font:400 17px -apple-system,BlinkMacSystemFont,'Inter',sans-serif;color:var(--ink);cursor:pointer}
+.ch.on,.ch:has(input:checked){border:1.5px solid var(--acc);background:#edf4fa}
+.ch input{margin-right:12px;accent-color:var(--acc);width:18px;height:18px;vertical-align:-3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.note{color:var(--mute);font-size:14px}
+#v.ctr{text-align:center}#v.ctr h2{font-size:52px}#v.ctr p{margin-left:auto;margin-right:auto}#v.ctr .board{text-align:left}
+.board{margin:26px 0}
+.ln{display:flex;justify-content:space-between;align-items:center;background:#f1f4f8;padding:16px 20px;margin-bottom:9px;color:var(--mute);border-radius:13px}
+.ln::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:14px;flex:none}
+.ln b{flex:1;font-weight:600}
+.ln.on{background:var(--c);color:var(--on);font-size:19px}.ln.on::before{background:var(--on)}
+.ln .pin{font-weight:600;font-size:14px}
+.tk{display:inline-block;font:600 17px -apple-system,BlinkMacSystemFont,'Inter',sans-serif;background:var(--pane);border-radius:980px;padding:6px 18px;margin:0 0 16px}
+.row{display:grid;grid-template-columns:210px 1fr 140px;gap:14px;align-items:center;margin-bottom:14px}
+.lb{font-weight:600;font-size:15px}.v{font-weight:600}.v small{display:block;font-weight:400;color:var(--mute)}
+.bar{position:relative;height:14px;background:var(--pane);border-radius:7px}
+.bar i{display:block;height:100%;border-radius:7px}.bar u{position:absolute;left:80%;top:-5px;bottom:-5px;border-left:2px solid var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:18px 0}th,td{padding:11px 8px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mute);font-weight:600}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:10px 32px;margin:18px 0 30px}
+.ctl label{display:flex;justify-content:space-between;font-size:15px;font-weight:600}.ctl input{width:100%;accent-color:var(--acc)}
+.ok{color:var(--F);font-weight:600}.bad{color:var(--P);font-weight:600}
+.vr{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:10px 0;font-size:15px}
+.ass{font-size:13px;color:var(--mute);background:#f1f5f9;border:1px solid var(--line);border-radius:13px;padding:16px 18px;margin-top:28px}
+@media (max-width:640px){.w{padding:14px 15px 48px}.top img{width:48px!important;height:48px!important}.top h1{font-size:17px}.row{grid-template-columns:1fr}.ctl{grid-template-columns:1fr}h2{font-size:31px}#v.ctr h2{font-size:36px}nav button{padding:8px 12px;font-size:13px}}
+</style></head><body><div class="w" id="w">
+<div class="top"><div style="display:flex;align-items:center;gap:14px;min-width:0"><img src="assets/ucc-crest.png" alt="University of Cape Coast crest" style="width:62px;height:62px;object-fit:contain;flex:none"><div><h1 style="color:#0b3558">UCC Hospital fast check-in</h1><div class="sub">ESM 803 · Patient journey and queue redesign prototype</div></div></div>
+<div class="tg"><span>Weekend staffing</span><button class="sw" id="we" role="switch" aria-checked="false" aria-label="Weekend staffing" onclick="wk()"></button></div></div>
+<nav role="tablist"><button role="tab" id="tc" aria-selected="true" onclick="tab('c')">Check in</button><button role="tab" id="ts" aria-selected="false" onclick="tab('s')">Compare queues</button><button role="tab" id="tt" aria-selected="false" onclick="tab('t')">Safety test</button></nav>
+<main id="v"></main><div class="ass" style="margin-top:22px"><b>Project focus:</b> A digital queue is still a queue. This prototype explores how minor ailments can be directed to a faster care pathway while patients with urgent or complex needs remain protected. It is an academic simulation, not a live hospital service.</div></div>
+<script>
+const $=s=>document.querySelector(s);
+const LN={P:['Priority assessment','Go to the nurse desk now. A clinician will see you first.'],F:['Fast lane','A nurse or pharmacist will see you at the minor-care desk. If anything changes, you move to a doctor.'],S:['Standard queue','You will see a doctor in order of arrival.'],N:['Nurse desk','A staff member will check you in and decide the next step.']};
+const FL=['Chest pain or pressure','Trouble breathing','Bleeding that will not stop','Fainting, confusion or a fit','Severe head or neck injury','Swelling of the face or throat, or a severe allergic reaction','Very high fever with a stiff neck or rash','Pregnant with bleeding or severe pain'];
+const CO=['Headache','Cold, cough or sore throat','Minor cut or wound dressing','Mild stomach upset','Minor sprain or bruise','Skin irritation','Something else or not sure'];
+const set={rate:9,pm:55,dwd:2,dwe:1,desk:2};
+const S={tab:'c',step:0,we:false,t0:0,ticket:null,p:{flags:[],worse:null,cond:null,age:null,grp:null}};
+function route(p){if(p.flags.length)return'P';if(p.age===false)return'N';if(p.cond===null||p.cond>=CO.length-1||p.worse)return'S';return'F'}
+const board=k=>['P','F','S'].map(x=>`<div class="ln ${x==k?'on':''}" style="--c:var(--${x})"><b>${LN[x][0]}</b>${x==k?'<span class="pin">You are here</span>':''}</div>`).join('')+(k=='N'?`<div class="ln on" style="--c:var(--N)"><b>${LN.N[0]}</b><span class="pin">You are here</span></div>`:'');
+/* ---------- simulation ---------- */
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const ex=(r,m)=>-m*Math.log(1-r());
+function sched(L,c,pr){const f=Array(c).fill(0),p=L.slice().sort((a,b)=>a.rd-b.rd),q=[];let i=0,n=0;
+while(n<L.length){let k=0;for(let j=1;j<c;j++)if(f[j]<f[k])k=j;let t=f[k];if(!q.length&&i<p.length&&p[i].rd>t)t=p[i].rd;
+while(i<p.length&&p[i].rd<=t)q.push(p[i++]);q.sort((a,b)=>pr?a.rk-b.rk||a.rd-b.rd:a.rd-b.rd);const x=q.shift();x.st=t;f[k]=t+x.sv;n++}}
+function day(sc,docs,d){const r=rng(d*97+5),H=600,L=[];
+if(sc=='C'){const n=Math.round(set.rate*10.4);for(let i=0;i<n;i++)L.push({ar:Math.max(0,(i+.5)*H/n+(r()-.5)*6)})}
+else{const mx=set.rate*1.6/60;for(let t=ex(r,1/mx);t<H;t+=ex(r,1/mx))if(r()<(t<180?1:.5))L.push({ar:t})}
+L.forEach(x=>{x.cl=r()<.08?'P':(r()<set.pm/100?'M':'S');x.rk=x.cl=='P'?0:x.cl=='S'?1:2;const g=r();x.gr=g<.55?'Student':g<.8?'Staff':'Resident';x.sv=2+ex(r,{P:25,S:20,M:8}[x.cl]);x.sd=2+ex(r,10)});
+const nf=[0,0];L.forEach(x=>{const k=nf[0]<=nf[1]?0:1;nf[k]=Math.max(x.ar,nf[k])+2+ex(r,4);x.rd=nf[k]});
+if(sc=='B'){const M=L.filter(x=>x.cl=='M');M.forEach(x=>x.sv=x.sd);sched(M,set.desk,false);sched(L.filter(x=>x.cl!='M'),docs,true)}else sched(L,docs,false);return L}
+function run(){const docs=S.we?set.dwe:set.dwd,o={};for(const sc of'ABC'){const w={M:[],S:[],P:[],Student:[],Staff:[],Resident:[],all:[]};for(let d=0;d<20;d++)for(const x of day(sc,docs,d)){const v=x.st-x.ar;w[x.cl].push(v);w[x.gr].push(v);w.all.push(v)}o[sc]=w}return o}
+const md=a=>{a=[...a].sort((x,y)=>x-y);return a.length?a[a.length>>1]:0},mn=a=>a.reduce((s,x)=>s+x,0)/(a.length||1),pc=a=>a.filter(v=>v<=60).length/(a.length||1);
+const fm=m=>m<90?Math.round(m)+' min':Math.floor(m/60)+' h '+Math.round(m%60)+' min';
+/* ---------- screens ---------- */
+function chk(){const p=S.p,s=S.step;
+if(s==0)return`<h2>Check in before you queue.</h2><p>Answer a few questions and we send you to the right lane. Nothing you enter is saved or sent anywhere.</p><div class="board">${board('')}</div><p class="note">Class prototype. In an emergency, tell the nurse at the desk straight away.</p><button class="pr" onclick="go(1,1)">Start check-in</button>`;
+if(s==1)return`<h2>Are you 18 or older?</h2><div class="two"><button class="ch" onclick="pk('age',true,2)">Yes</button><button class="ch" onclick="pk('age',false,3)">No</button></div>`;
+if(s==2)return`<h2>Who is checking in?</h2>${['Student','University staff','Living near campus'].map(g=>`<button class="ch" onclick="pk('grp','${g}',3)">${g}</button>`).join('')}`;
+if(s==3)return`<h2>Do you have any of these right now?</h2><p class="note">Tick all that apply. If none, just continue.</p>${FL.map((f,i)=>`<label class="ch"><input type="checkbox" ${p.flags.includes(i)?'checked':''} onchange="tg(${i})">${f}</label>`).join('')}<button class="pr" onclick="go(4)">Continue</button>`;
+if(s==4)return`<h2>What brings you in?</h2>${CO.map((c,i)=>`<button class="ch ${p.cond===i?'on':''}" onclick="pk('cond',${i},4)">${c}</button>`).join('')}<p style="margin-top:14px"><b>Has it got worse quickly in the last 24 hours?</b></p><div class="two"><button class="ch ${p.worse===true?'on':''}" onclick="pk('worse',true,4)">Yes</button><button class="ch ${p.worse===false?'on':''}" onclick="pk('worse',false,4)">No</button></div><button class="pr" ${p.cond===null||p.worse===null?'disabled':''} onclick="go(5)">See my lane</button>`;
+const k=route(p),o=run().B,est={F:md(o.M),S:md(o.S),P:md(o.P)}[k];
+return`<h2 style="color:var(--${k})">${LN[k][0]}</h2><p>${LN[k][1]}</p><div class="tk">Ticket ${S.ticket||'PENDING'}</div>${k!='N'?`<p>Typical wait in this prototype’s simulation: <b>about ${fm(est)}</b> (${S.we?'weekend':'weekday'} staffing).</p>`:''}<div class="board">${board(k)}</div><p class="note">Simulated, not a UCC measurement. This check-in took ${Math.round((Date.now()-S.t0)/1000)} seconds.</p><button class="pr" onclick="go(0)">Check in another patient</button>`}
+function sim(){return`<h2>Which queue design meets the target?</h2><p>The same simulated patients run through three designs. The target: at least 80% of minor-ailment patients see a clinician within 60 minutes. The line on each bar marks 80%.</p>
+<div class="ctl">${[['rate','Arrivals per hour',4,20],['pm','Minor ailments (%)',30,80],['dwd','Doctors, weekday',1,6],['dwe','Doctors, weekend',1,6],['desk','Minor-care desk staff (design B)',1,4]].map(([k,l,a,b])=>`<div><label><span>${l}</span><output>${set[k]}</output></label><input type="range" min="${a}" max="${b}" value="${set[k]}" oninput="sl(this,'${k}')" aria-label="${l}"></div>`).join('')}</div><div id="res"></div>
+<div class="ass"><b>Assumptions (illustrative, not UCC data):</b> a 10-hour clinic day with a morning peak, 20 simulated days; 8% red-flag, 92% split minor or standard; two intake nurses; doctors see minor, standard and red-flag patients in about 8, 20 and 25 minutes; the minor-care desk takes about 10. Design A is one first-come queue. B sends minor ailments to a nurse-led desk and gives red-flag patients priority. C spreads arrivals evenly with booked slots. The defaults are set so that design A reproduces long waits like the ones described in the problem, so they are a starting point, not evidence. Replace them with measured UCC times before drawing conclusions.</div>`}
+function upd(){const o=run(),N={A:'A. Current single queue',B:'B. Fast lane for minor ailments',C:'C. Booked slots'},G=['Student','Staff','Resident'];
+const fair=G.every(g=>mn(o.B[g])<=mn(o.A[g])+1);
+$('#res').innerHTML='ABC'.split('').map(k=>{const p=pc(o[k].M);return`<div class="row"><div class="lb">${N[k]}</div><div class="bar"><i style="width:${p*100}%;background:${k=='B'?'var(--acc)':'#8e8e93'}"></i><u></u></div><div class="v">${Math.round(p*100)}%<small class="${p>=.8?'ok':'bad'}">${p>=.8?'meets target':'misses target'}</small></div></div>`}).join('')+
+`<table><tr><th>Design</th><th>Minor, median</th><th>Everyone, median</th><th>Student mean</th><th>Staff mean</th><th>Resident mean</th></tr>${'ABC'.split('').map(k=>`<tr><td>${k}</td><td>${fm(md(o[k].M))}</td><td>${fm(md(o[k].all))}</td>${G.map(g=>`<td>${fm(mn(o[k][g]))}</td>`).join('')}</tr>`).join('')}</table><p><b>Fairness check, B against A:</b> <span class="${fair?'ok':'bad'}">${fair?'no user group waits longer than today':'at least one group waits longer'}</span>.</p>`}
+function vig(){const V=[];FL.forEach((f,i)=>V.push({d:'Headache and '+f.toLowerCase(),p:{age:true,flags:[i],cond:0,worse:false},e:'P'}));
+CO.slice(0,6).forEach((c,i)=>V.push({d:c+', no warning signs',p:{age:true,flags:[],cond:i,worse:false},e:'F'}));
+V.push({d:'Headache that got worse quickly',p:{age:true,flags:[],cond:0,worse:true},e:'S'},{d:'Something else or not sure',p:{age:true,flags:[],cond:6,worse:false},e:'S'},{d:'Under 18 with a minor cut',p:{age:false,flags:[],cond:2,worse:false},e:'N'});return V}
+function saf(){const V=vig().map(v=>({...v,g:route(v.p)})),bad=V.filter(v=>v.g!=v.e).length,leak=V.filter(v=>v.e=='P'&&v.g=='F').length;
+return`<h2>Does the routing rule keep serious cases out of the fast lane?</h2><p>${V.length} demo cases run through the same rule as the check-in. The proposed test uses 100 cases reviewed by a clinician, and clinicians must set the real red-flag list.</p><p><b>Red-flag cases sent to the fast lane: <span class="${leak?'bad':'ok'}">${leak}</span></b> · Cases routed as expected: <span class="${bad?'bad':'ok'}">${V.length-bad} of ${V.length}</span></p>${V.map(v=>`<div class="vr"><span>${v.d}</span><span class="${v.g==v.e?'ok':'bad'}">${LN[v.g][0]} ${v.g==v.e?'✓':'✗'}</span></div>`).join('')}`}
+/* ---------- controls ---------- */
+function render(){$('#w').className='w'+(S.tab=='c'?'':' wide');$('#v').className=S.tab=='c'&&(S.step==0||S.step==5)?'ctr':'';$('#v').innerHTML={c:chk,s:sim,t:saf}[S.tab]();if(S.tab=='s')upd();['c','s','t'].forEach(t=>$('#t'+t).setAttribute('aria-selected',t==S.tab))}
+function tab(t){S.tab=t;render()}
+function go(n,st){if(n==0){S.p={flags:[],worse:null,cond:null,age:null,grp:null};S.ticket=null}if(st)S.t0=Date.now();if(n===5&&!S.ticket)S.ticket='UCC-'+Math.random().toString(36).slice(2,6).toUpperCase();S.step=n;render()}
+function pk(k,v,n){S.p[k]=v;go(n)}
+function tg(i){const f=S.p.flags,j=f.indexOf(i);j<0?f.push(i):f.splice(j,1)}
+function wk(){S.we=!S.we;$('#we').setAttribute('aria-checked',S.we);render()}
+function sl(el,k){set[k]=+el.value;el.previousElementSibling.lastElementChild.textContent=el.value;upd()}
+render();
+</script></body></html>
